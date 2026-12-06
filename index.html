@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Waga stechiometryczna</title>
+<style>
+/* VOICE everyday learning, a game that teaches
+   IDEA a laboratory balance on squared notebook paper: an equation is a balance that must level
+   PICTURE large live balance, substrates on the left pan, products on the right, masses under each
+   COLOUR white squared paper, cobalt stage band, sunflower accent, green/red only for feedback
+   TYPE Space Grotesk display + Inter text, Caveat for handwritten proportions
+   LAYOUT top bar, full-width balance stage, one row of level tabs, single working column; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1322);--ink:light-dark(#121826,#e8ecf6);--mut:light-dark(#566074,#9ba6bf);--grid:light-dark(#e9eef8,#151d33);--co:light-dark(#1d47c9,#16307f);--co2:light-dark(#163aa6,#0f2463);--card:light-dark(#ffffff,#131b2f);--line:light-dark(#d3dbea,#2a3657);--acc:#ffc83d;--ok:light-dark(#0b7a43,#3ccf83);--bad:light-dark(#c0262d,#ff7a7a);--okbg:light-dark(#e5f5ec,#10301f);--badbg:light-dark(#fcebeb,#371719);--hl:light-dark(#fff3c8,#3b3216)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0 0 .5em;text-wrap:balance}
+h2{font-size:clamp(24px,3.4vw,32px)}
+h3{font-size:20px;margin-top:1.2em}
+sub{font-size:.72em;line-height:0}
+.top{background:var(--co);color:#fff;padding:14px max(4vw,16px) 0;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:clamp(24px,3.2vw,34px);margin:0}
+.top .sub{opacity:.85;font-size:15px}
+.stats{display:flex;gap:16px;font-weight:600;font-size:15px}
+.stats b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:22px;color:var(--acc)}
+.stage{background:var(--co);color:#fff;padding:0 max(4vw,16px) 8px}
+.fig{position:relative;height:clamp(230px,30vw,300px);max-width:1100px;margin:0 auto}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font-family:Inter,sans-serif}
+.tabs{position:sticky;top:0;z-index:5;background:var(--co2);display:flex;gap:4px;overflow-x:auto;padding:6px max(4vw,16px)}
+.tabs button{flex:none;background:transparent;color:#dfe6ff;border:0;border-radius:10px;padding:10px 14px;font:600 15px Inter,sans-serif;min-height:44px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-current=true]{background:var(--acc);color:#1b1400}
+.tabs button:focus-visible,.btn:focus-visible,input:focus-visible,.opt:focus-visible,.sp:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:940px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px);margin-bottom:18px}
+.lead{font-size:18px}
+.mut{color:var(--mut)}
+.btn{font:600 16px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--co);border-color:var(--co);color:#fff}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#1b1400}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.eq{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 10px;font:500 clamp(22px,3.4vw,30px) "Space Grotesk",sans-serif;margin:10px 0}
+.eq .op{padding-bottom:8px;color:var(--mut)}
+.sp{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:inherit;font:inherit;padding:4px 6px;border-radius:10px}
+.sp .ab{font:600 15px Inter,sans-serif;color:var(--co);min-height:22px}
+.sp .be{font:600 15px Inter,sans-serif;color:var(--mut);min-height:22px}
+:root[data-theme=dark] .sp .ab{color:#9db4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sp .ab{color:#9db4ff}}
+button.sp{cursor:pointer;border:2px dashed var(--line)}
+button.sp:hover{border-color:var(--co)}
+.sp.g .f{text-decoration:underline 3px var(--co);text-underline-offset:6px}
+.sp.s .f{text-decoration:underline 3px var(--acc);text-underline-offset:6px}
+.sp.hi{background:var(--hl)}
+.stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.stp button{width:40px;height:44px;border:0;background:transparent;color:var(--ink);font:700 22px Inter,system-ui,sans-serif;cursor:pointer}
+.stp span{min-width:30px;text-align:center;font:700 20px "Space Grotesk",system-ui,sans-serif}
+.atoms{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px}
+.atoms div{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px;display:flex;justify-content:space-between;gap:6px}
+.atoms .y{background:var(--okbg);border-color:var(--ok)}
+.atoms .n{background:var(--badbg);border-color:var(--bad)}
+.fb{margin-top:14px;padding:12px 16px;border-radius:12px;font-weight:600}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+.fb.hint{background:var(--hl);color:var(--ink);font-weight:400}
+input.num{font:600 18px Inter,system-ui,sans-serif;width:9em;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+label.in{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-weight:600}
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
+.steps li{display:flex;gap:10px;align-items:baseline;padding:8px 12px;border-radius:10px;color:var(--mut)}
+.steps li.now{background:var(--hl);color:var(--ink);font-weight:600}
+.steps li.ok{color:var(--ok)}
+.steps li i{font-style:normal;font:700 15px "Space Grotesk",system-ui,sans-serif;min-width:1.4em}
+.hand{font:600 clamp(24px,3.4vw,30px)/1.25 Caveat,"Segoe Print","Comic Sans MS","Bradley Hand",cursive;color:var(--co)}
+:root[data-theme=dark] .hand{color:#9db4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hand{color:#9db4ff}}
+.prop{display:inline-grid;grid-template-columns:auto auto auto;gap:2px 14px;align-items:center;margin:6px 0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:12px}
+.opt{text-align:left;font:600 17px Inter,system-ui,sans-serif;min-height:52px;padding:12px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:center}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.am{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.am span{border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:14px;white-space:nowrap;background:var(--card)}
+.bar{height:14px;border-radius:7px;background:var(--grid);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:7px}
+.ws{display:grid;gap:14px}
+.wsr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+ol.big{padding-left:1.4em}ol.big li{margin:6px 0}
+.pill{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--hl)}
+textarea{width:100%;min-height:140px;font:14px/1.4 ui-monospace,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+[hidden]{display:none!important}
+@media(max-width:600px){.stats{gap:12px}.eq{gap:4px 6px}th,td{padding:6px 4px}table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Waga stechiometryczna</h1><div class="sub">Chemia budowlana · ćwiczenia nr 5 · stechiometria równań</div></div>
+  <div class="stats"><span>Punkty <b id="pts">0</b></span><span>Trafność <b id="acc">–</b></span></div>
+</header>
+<div class="stage"><div class="fig" id="fig"><svg id="scale" role="img" aria-label="Waga: masa substratów i produktów"></svg></div></div>
+<nav class="tabs" id="tabs">
+  <button data-tab="wyklad">Wykład</button>
+  <button data-tab="bilans">1 · Bilansowanie</button>
+  <button data-tab="masy">2 · Masy molowe</button>
+  <button data-tab="stos">3 · Stosunki</button>
+  <button data-tab="zad">4 · Zadania krok po kroku</button>
+  <button data-tab="spr">5 · Sprawdzian</button>
+  <button data-tab="slabe">Słabe punkty</button>
+</nav>
+<main>
+<section id="v-wyklad">
+  <div class="card">
+    <h2>Stechiometria w 10 minut</h2>
+    <p class="lead">Waga na górze strony to cała idea tej lekcji: w każdej reakcji <b>masa substratów = masa produktów</b>. Gdy równanie jest dobrze zbilansowane, szalki stoją równo. Przeczytaj wykład, zrób mini-quiz na dole, a potem przejdź przez poziomy 1–5.</p>
+  </div>
+  <div class="card">
+    <h3>1. Dwa pojęcia, na których stoi wszystko</h3>
+    <p><b>Prawo zachowania masy</b>: we wszystkich reakcjach chemicznych suma mas produktów równa się sumie mas substratów.</p>
+    <p><b>Obliczenia stechiometryczne</b>: obliczenia oparte na wzajemnym stosunku ilości reagujących substancji, określonym na podstawie równania chemicznego. Znając ilość jednego reagenta, obliczysz ilość każdego innego.</p>
+    <p class="mut">W budownictwie liczy się tak np. wypalanie wapna CaCO<sub>3</sub> → CaO + CO<sub>2</sub>, gaszenie wapna CaO + H<sub>2</sub>O → Ca(OH)<sub>2</sub> i twardnienie zaprawy Ca(OH)<sub>2</sub> + CO<sub>2</sub> → CaCO<sub>3</sub> + H<sub>2</sub>O. Te reakcje wrócą na ćwiczeniach 7–8 (spoiwa).</p>
+  </div>
+  <div class="card">
+    <h3>2. Bilansowanie, czyli dobór współczynników</h3>
+    <p><b>Indeks</b> (mała cyfra we wzorze, np. 2 w H<sub>2</sub>O) należy do wzoru. Tego <b>nie zmieniasz</b>. <b>Współczynnik</b> (duża cyfra przed wzorem, np. 2 w 2HCl) mówi, ile cząsteczek bierze udział. To właśnie dobierasz.</p>
+    <p><b>Przykład A.</b> Zn + HCl = ZnCl<sub>2</sub> + H<sub>2</sub>. Po prawej są 2 atomy Cl, po lewej 1, więc piszemy 2HCl. Teraz wodór: 2 = 2. Gotowe:</p>
+    <p class="hand">Zn + 2HCl = ZnCl₂ + H₂</p>
+    <p><b>Przykład B.</b> Fe + Cl<sub>2</sub> = FeCl<sub>3</sub>. Chlor: 2 po lewej, 3 po prawej. Najmniejsza wspólna wielokrotność to 6, więc 3Cl<sub>2</sub> i 2FeCl<sub>3</sub>. Teraz po prawej są 2 atomy Fe, więc 2Fe:</p>
+    <p class="hand">2Fe + 3Cl₂ = 2FeCl₃</p>
+    <p><b>Kolejność, która prawie zawsze działa:</b> najpierw metale, potem niemetale i reszty kwasowe (SO<sub>4</sub>, PO<sub>4</sub>, NO<sub>3</sub> licz jako jedną całość), potem wodór, na końcu tlen. Współczynniki mają być najmniejszymi liczbami całkowitymi, a „1” się nie pisze.</p>
+  </div>
+  <div class="card">
+    <h3>3. Co mówi zbilansowane równanie</h3>
+    <p>Współczynniki to jednocześnie liczby cząsteczek i liczby moli. Mnożąc mole przez masę molową dostajesz gramy.</p>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>Zn</th><th>+ 2HCl</th><th>= ZnCl<sub>2</sub></th><th>+ H<sub>2</sub></th></tr></thead>
+      <tbody>
+        <tr><td>cząsteczki</td><td>1 atom</td><td>2 cząst.</td><td>1 cząst.</td><td>1 cząst.</td></tr>
+        <tr><td>mole</td><td>1 mol</td><td>2 mole</td><td>1 mol</td><td>1 mol</td></tr>
+        <tr><td>masa</td><td>65 g</td><td>2·36,5 = 73 g</td><td>136 g</td><td>2 g</td></tr>
+      </tbody></table></div>
+    <p>Suma: 65 + 73 = 138 g substratów i 136 + 2 = 138 g produktów. Prawo zachowania masy działa.</p>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>2Fe</th><th>+ 3Cl<sub>2</sub></th><th>= 2FeCl<sub>3</sub></th></tr></thead>
+      <tbody>
+        <tr><td>cząsteczki</td><td>2 atomy</td><td>3 cząst.</td><td>2 cząst.</td></tr>
+        <tr><td>mole</td><td>2 mole</td><td>3 mole</td><td>2 mole</td></tr>
+        <tr><td>masa</td><td>2·56 = 112 g</td><td>3·71 = 213 g</td><td>2·162,5 = 325 g</td></tr>
+      </tbody></table></div>
+    <p class="mut">Na slajdzie są 212 g i 324 g: to tylko inne zaokrąglenie masy atomowej chloru. W grze używamy Cl = 35,5.</p>
+    <p><b>Masy atomowe używane w grze</b> (g/mol):</p>
+    <div class="am" id="amTab"></div>
+  </div>
+  <div class="card">
+    <h3>4. Stosunek stechiometryczny można wyrazić na kilka sposobów</h3>
+    <ul>
+      <li>liczbami atomów i cząsteczek: 1 atom Zn : 2 cząsteczki HCl</li>
+      <li>liczbami moli: 1 mol Zn : 1 mol H<sub>2</sub></li>
+      <li>jednostkami masy (g, kg, t): 65 g Zn : 2 g H<sub>2</sub>, albo 65 kg : 2 kg</li>
+      <li>jednostkami objętości (dla gazów): 1 mol gazu w warunkach normalnych zajmuje <b>22,4 dm³</b></li>
+      <li>mieszanie, np. masowo-objętościowo: 65 g Zn : 22,4 dm³ H<sub>2</sub></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>5. Schemat postępowania (zapamiętaj go!)</h3>
+    <ol class="big">
+      <li>Napisać reakcję chemiczną i dobrać współczynniki.</li>
+      <li>Podkreślić reagenty, których ilość jest podana, i te, które chcemy obliczyć.</li>
+      <li>Nad wzorami wypisać, jakie wartości są dane, a które szukane (wraz z jednostkami).</li>
+      <li>Ustalić stosunki stechiometryczne podkreślonych substancji: a) molowe, b) w takich samych jednostkach, jak zapisano nad wzorami.</li>
+      <li>Ułożyć proporcję i rozwiązać.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>6. Przykład 1 z wykładu</h3>
+    <p>Ile gramów fosforu potrzeba do otrzymania 0,5 g siarczku fosforu(V)?</p>
+    <div class="hand">
+      <div>&nbsp;? g&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0,5 g</div>
+      <div><u>2P</u> + 5S = <u>P₂S₅</u></div>
+      <div>2·31 = 62 g&nbsp;&nbsp;&nbsp;&nbsp;222 g</div>
+      <div class="prop"><span>62 g</span><span>—</span><span>222 g</span><span>x g</span><span>—</span><span>0,5 g</span></div>
+      <div>x = 0,5 · 62 / 222 = 0,14 g</div>
+    </div>
+    <p>M(P<sub>2</sub>S<sub>5</sub>) = 2·31 + 5·32 = 222 g/mol. <b>Odpowiedź: 0,14 g fosforu.</b> <span class="mut">Slajd liczy z dokładnymi masami (61,94 g i 222,29 g), wynik jest ten sam.</span></p>
+    <h3>Przykład 2 z wykładu</h3>
+    <p>Ile gramów wodorotlenku sodu potrzeba do zobojętnienia 12 g kwasu fosforowego(V)?</p>
+    <div class="hand">
+      <div>&nbsp;&nbsp;? g&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;12 g</div>
+      <div><u>3NaOH</u> + <u>H₃PO₄</u> = Na₃PO₄ + 3H₂O</div>
+      <div>3·40 = 120 g&nbsp;&nbsp;&nbsp;98 g</div>
+      <div class="prop"><span>120 g</span><span>—</span><span>98 g</span><span>x g</span><span>—</span><span>12 g</span></div>
+      <div>x = 12 · 120 / 98 = 14,7 g</div>
+    </div>
+    <p><b>Odpowiedź: 14,7 g wodorotlenku sodu.</b></p>
+    <h3>Zadanie 3 z zajęć: objętość gazu</h3>
+    <p>Ile dm³ dwutlenku węgla w warunkach normalnych zużyje się podczas całkowitego twardnienia 18,5 g wapna gaszonego (wodorotlenku wapnia)?</p>
+    <div class="hand">
+      <div>&nbsp;18,5 g&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;? dm³</div>
+      <div><u>Ca(OH)₂</u> + <u>CO₂</u> = CaCO₃ + H₂O</div>
+      <div>&nbsp;74 g&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;22,4 dm³</div>
+      <div class="prop"><span>74 g</span><span>—</span><span>22,4 dm³</span><span>18,5 g</span><span>—</span><span>x dm³</span></div>
+      <div>x = 18,5 · 22,4 / 74 = 5,6 dm³</div>
+    </div>
+    <p>Stosunek jest mieszany, masowo-objętościowy: pod wapnem gaszonym gramy (1 mol = 74 g), pod CO₂ decymetry sześcienne (1 mol gazu = 22,4 dm³). <b>Odpowiedź: 5,6 dm³ CO₂.</b></p>
+  </div>
+  <div class="card">
+    <h3>7. Pułapki, na których traci się punkty</h3>
+    <ul>
+      <li>Zapomniany współczynnik: przy 3NaOH bierzemy 3·40 = 120 g, a nie 40 g.</li>
+      <li>Zmienianie indeksów zamiast współczynników (H<sub>2</sub>O nie może stać się H<sub>2</sub>O<sub>2</sub>).</li>
+      <li>Nawiasy w masie molowej: Ca(OH)<sub>2</sub> = 40 + 2·(16 + 1) = 74 g/mol.</li>
+      <li>Odwrócona proporcja: w jednym wierszu stosunek z równania, w drugim dane z zadania, w tej samej kolejności.</li>
+      <li>Jednostki: jeśli nad wzorem są mole, pod wzorem też piszesz mole; jeśli dm³ gazu, to liczba moli · 22,4 dm³.</li>
+    </ul>
+  </div>
+  <div class="card" id="quiz"></div>
+</section>
+<section id="v-bilans" hidden></section>
+<section id="v-masy" hidden></section>
+<section id="v-stos" hidden></section>
+<section id="v-zad" hidden></section>
+<section id="v-spr" hidden></section>
+<section id="v-slabe" hidden></section>
+</main>
+<script>
+{
+const AM={H:1,C:12,N:14,O:16,Na:23,Mg:24,Al:27,Si:28,P:31,S:32,Cl:35.5,K:39,Ca:40,Fe:56,Cu:64,Zn:65};
+const CAT={teoria:'Teoria i schemat 5 kroków',bilans:'Bilansowanie równań',masy:'Masy molowe',tresc:'Odczytanie danych i szukanych',stosunki:'Stosunki stechiometryczne',proporcja:'Układanie proporcji',jednostki:'Mole i dm³ gazu'};
+const TRAIN={teoria:'wyklad',bilans:'bilans',masy:'masy',tresc:'zad',stosunki:'stos',proporcja:'zad',jednostki:'zad'};
+const EQ=[
+ {r:['Zn','HCl'],p:['ZnCl2','H2'],c:[1,2,1,1],h:'Po prawej są 2 atomy Cl, po lewej 1. Postaw 2 przed HCl, wtedy zgadza się też wodór.'},
+ {r:['H2','O2'],p:['H2O'],c:[2,1,2],h:'Najpierw tlen: po lewej 2 atomy O, więc po prawej 2H₂O. Potem wyrównaj wodór.'},
+ {r:['Fe','Cl2'],p:['FeCl3'],c:[2,3,2],h:'Chlor: 2 i 3, NWW = 6, więc 3Cl₂ i 2FeCl₃. Na końcu żelazo.'},
+ {r:['P','S'],p:['P2S5'],c:[2,5,1],h:'W P₂S₅ są 2 atomy P i 5 atomów S. Tyle samo musi być po lewej.'},
+ {r:['Mg','O2'],p:['MgO'],c:[2,1,2],h:'Tlen: 2 po lewej, więc 2MgO po prawej. Potem magnez.'},
+ {r:['CaO','H2O'],p:['Ca(OH)2'],c:[1,1,1],h:'Policz atomy: Ca 1 = 1, O 2 = 2, H 2 = 2. Gaszenie wapna jest już zbilansowane!'},
+ {r:['CaCO3'],p:['CaO','CO2'],c:[1,1,1],h:'Wypalanie wapienia: policz Ca, C i O po obu stronach. Czasem nic nie trzeba zmieniać.'},
+ {r:['Ca(OH)2','CO2'],p:['CaCO3','H2O'],c:[1,1,1,1],h:'Twardnienie zaprawy. Tlen: 2 + 2 po lewej, 3 + 1 po prawej.'},
+ {r:['NaOH','H3PO4'],p:['Na3PO4','H2O'],c:[3,1,1,3],h:'Sód: w Na₃PO₄ są 3 atomy, więc 3NaOH. Grupę PO₄ licz jako całość. Na końcu woda.'},
+ {r:['NaOH','H2SO4'],p:['Na2SO4','H2O'],c:[2,1,1,2],h:'Sód: 2 w Na₂SO₄, więc 2NaOH. Grupa SO₄ jest jedna. Potem woda.'},
+ {r:['Al','O2'],p:['Al2O3'],c:[4,3,2],h:'Tlen: 2 i 3, NWW = 6, czyli 3O₂ i 2Al₂O₃. Wtedy glinu po prawej jest 4.'},
+ {r:['CH4','O2'],p:['CO2','H2O'],c:[1,2,1,2],h:'C: 1 = 1. H: 4 atomy, więc 2H₂O. Tlen na końcu: 2 + 2 = 4, czyli 2O₂.'},
+ {r:['Al','HCl'],p:['AlCl3','H2'],c:[2,6,2,3],h:'AlCl₃ ma 3 Cl, a wodór w H₂ idzie parami. Spróbuj 2AlCl₃, potem 6HCl i 3H₂.'},
+ {r:['Ca(OH)2','HNO3'],p:['Ca(NO3)2','H2O'],c:[1,2,1,2],h:'Grupa NO₃ występuje 2 razy w Ca(NO₃)₂, więc 2HNO₃. Potem woda.'},
+ {r:['Fe2O3','C'],p:['Fe','CO2'],c:[2,3,4,3],h:'Tlen: 3 w Fe₂O₃ i 2 w CO₂, NWW = 6: 2Fe₂O₃ i 3CO₂. Potem Fe i C.'},
+ {r:['Al','H2SO4'],p:['Al2(SO4)3','H2'],c:[2,3,1,3],h:'Al: 2, więc 2Al. SO₄: 3, więc 3H₂SO₄. Wodór: 6 atomów, czyli 3H₂.'},
+ {r:['Ca(OH)2','H3PO4'],p:['Ca3(PO4)2','H2O'],c:[3,2,1,6],h:'Ca: 3, więc 3Ca(OH)₂. PO₄: 2, więc 2H₃PO₄. Wodór: 6 + 6 = 12, czyli 6H₂O.'}
+];
+const TK=[
+ {q:'Ile gramów fosforu potrzeba do otrzymania {v} g siarczku fosforu(V)?',src:'Przykład 1 z wykładu',e:{r:['P','S'],p:['P2S5'],c:[2,5,1]},g:[2,0.5,'g'],s:[0,0,'g']},
+ {q:'Ile gramów wodorotlenku sodu potrzeba do zobojętnienia {v} g kwasu fosforowego(V)?',src:'Przykład 2 z wykładu',e:{r:['NaOH','H3PO4'],p:['Na3PO4','H2O'],c:[3,1,1,3]},g:[1,12,'g'],s:[0,0,'g']},
+ {q:'Ile gramów wodoru wydzieli się w reakcji {v} g cynku z kwasem solnym?',e:{r:['Zn','HCl'],p:['ZnCl2','H2'],c:[1,2,1,1]},g:[0,13,'g'],s:[3,0,'g']},
+ {q:'Ile kilogramów wapna palonego CaO otrzymamy z wypalenia {v} kg wapienia CaCO₃?',e:{r:['CaCO3'],p:['CaO','CO2'],c:[1,1,1]},g:[0,500,'kg'],s:[1,0,'kg']},
+ {q:'Ile gramów wody potrzeba do zgaszenia {v} g wapna palonego CaO?',e:{r:['CaO','H2O'],p:['Ca(OH)2'],c:[1,1,1]},g:[0,112,'g'],s:[1,0,'g']},
+ {q:'Ile gramów CO₂ pochłonie z powietrza zaprawa wapienna zawierająca {v} g Ca(OH)₂, zanim całkiem stwardnieje?',e:{r:['Ca(OH)2','CO2'],p:['CaCO3','H2O'],c:[1,1,1,1]},g:[0,37,'g'],s:[1,0,'g']},
+ {q:'Ile gramów chlorku żelaza(III) powstanie z {v} g żelaza?',e:{r:['Fe','Cl2'],p:['FeCl3'],c:[2,3,2]},g:[0,11.2,'g'],s:[2,0,'g']},
+ {q:'Ile moli tlenu potrzeba do spalenia {v} g glinu?',e:{r:['Al','O2'],p:['Al2O3'],c:[4,3,2]},g:[0,54,'g'],s:[1,0,'mol']},
+ {q:'Ile moli wodorotlenku wapnia powstanie przy gaszeniu {v} g CaO?',e:{r:['CaO','H2O'],p:['Ca(OH)2'],c:[1,1,1]},g:[0,28,'g'],s:[2,0,'mol']},
+ {q:'Ile dm³ wodoru (warunki normalne) wydzieli się w reakcji {v} g glinu z kwasem solnym?',e:{r:['Al','HCl'],p:['AlCl3','H2'],c:[2,6,2,3]},g:[0,5.4,'g'],s:[3,0,'dm3']},
+ {q:'Ile gramów kwasu siarkowego(VI) potrzeba do zobojętnienia {v} g wodorotlenku sodu?',e:{r:['NaOH','H2SO4'],p:['Na2SO4','H2O'],c:[2,1,1,2]},g:[0,20,'g'],s:[1,0,'g']},
+ {q:'Ile kilogramów CO₂ trafi do atmosfery przy wypaleniu {v} kg wapienia CaCO₃?',e:{r:['CaCO3'],p:['CaO','CO2'],c:[1,1,1]},g:[0,250,'kg'],s:[2,0,'kg']},
+ {q:'Ile gramów żelaza otrzymamy z {v} g Fe₂O₃ redukowanego węglem?',e:{r:['Fe2O3','C'],p:['Fe','CO2'],c:[2,3,4,3]},g:[0,320,'g'],s:[2,0,'g']},
+ {q:'Ile dm³ dwutlenku węgla w warunkach normalnych wydzieli się podczas wypalania {v} g wapienia (węglanu wapnia)?',e:{r:['CaCO3'],p:['CaO','CO2'],c:[1,1,1]},g:[0,25,'g'],s:[2,0,'dm3']},
+ {q:'Ile dm³ dwutlenku węgla w warunkach normalnych zużyje się podczas całkowitego twardnienia {v} g wapna gaszonego (wodorotlenku wapnia)?',src:'Zadanie 3 z zajęć',e:{r:['Ca(OH)2','CO2'],p:['CaCO3','H2O'],c:[1,1,1,1]},g:[0,18.5,'g'],s:[1,0,'dm3']},
+ {q:'Ile gramów wapna gaszonego (wodorotlenku wapnia) całkowicie stwardnieje, pochłaniając {v} dm³ dwutlenku węgla w warunkach normalnych?',e:{r:['Ca(OH)2','CO2'],p:['CaCO3','H2O'],c:[1,1,1,1]},g:[1,11.2,'dm3'],s:[0,0,'g']},
+ {q:'Ile gramów wapienia (węglanu wapnia) należy wypalić, aby otrzymać {v} dm³ dwutlenku węgla w warunkach normalnych?',e:{r:['CaCO3'],p:['CaO','CO2'],c:[1,1,1]},g:[2,4.48,'dm3'],s:[0,0,'g']},
+ {q:'Ile gramów wapna palonego (tlenku wapnia) powstało, jeżeli podczas wypalania wapienia wydzieliło się {v} dm³ dwutlenku węgla w warunkach normalnych?',e:{r:['CaCO3'],p:['CaO','CO2'],c:[1,1,1]},g:[2,2.24,'dm3'],s:[1,0,'g']},
+ {q:'Ile dm³ wodoru w warunkach normalnych wydzieli się podczas reakcji {v} g cynku z kwasem solnym?',e:{r:['Zn','HCl'],p:['ZnCl2','H2'],c:[1,2,1,1]},g:[0,6.5,'g'],s:[3,0,'dm3']},
+ {q:'Ile dm³ tlenu w warunkach normalnych zużyje się podczas spalania {v} g magnezu?',e:{r:['Mg','O2'],p:['MgO'],c:[2,1,2]},g:[0,4.8,'g'],s:[1,0,'dm3']},
+ {q:'Ile dm³ chloru w warunkach normalnych przereaguje z {v} g żelaza, jeżeli powstaje chlorek żelaza(III)?',e:{r:['Fe','Cl2'],p:['FeCl3'],c:[2,3,2]},g:[0,5.6,'g'],s:[1,0,'dm3']},
+ {q:'Ile dm³ dwutlenku węgla w warunkach normalnych powstanie podczas całkowitego spalania {v} g metanu?',e:{r:['CH4','O2'],p:['CO2','H2O'],c:[1,2,1,2]},g:[0,8,'g'],s:[2,0,'dm3']},
+ {q:'Ile dm³ dwutlenku węgla w warunkach normalnych wydzieli się podczas termicznego rozkładu {v} g węglanu magnezu?',e:{r:['MgCO3'],p:['MgO','CO2'],c:[1,1,1]},g:[0,8.4,'g'],s:[2,0,'dm3']},
+ {q:'Ile gramów wody wydzieli się przy całkowitym odwodnieniu {v} g gipsu CaSO₄·2H₂O?',e:{r:['CaSO4·2H2O'],p:['CaSO4','H2O'],c:[1,1,2]},g:[0,86,'g'],s:[2,0,'g']}
+];
+const MF=['H2O','CO2','HCl','NaOH','CaO','CaCO3','Ca(OH)2','H2SO4','H3PO4','Al2O3','FeCl3','P2S5','Na3PO4','MgCO3','SiO2','Fe2O3','Ca(NO3)2','Al2(SO4)3','Ca3(PO4)2','CaSO4·2H2O'];
+const QZ=[
+ {q:'Prawo zachowania masy mówi, że w reakcji chemicznej…',o:['suma mas substratów równa się sumie mas produktów','liczba cząsteczek po obu stronach jest równa','masa produktów jest zawsze większa','współczynniki muszą się sumować do tej samej liczby'],a:0},
+ {q:'Co wolno zmieniać podczas bilansowania równania?',o:['tylko współczynniki przed wzorami','tylko indeksy we wzorach','współczynniki i indeksy','nic, równanie podaje prowadzący'],a:0},
+ {q:'Co oznacza „3” w zapisie 2Fe + 3Cl₂ = 2FeCl₃?',o:['3 cząsteczki (3 mole) Cl₂','3 atomy chloru','3 gramy chloru','stopień utlenienia chloru'],a:0},
+ {q:'Ile zajmuje 1 mol gazu w warunkach normalnych?',o:['22,4 dm³','1 dm³','24,5 cm³','zależy od masy molowej gazu'],a:0},
+ {q:'Ile gramów HCl reaguje z 1 molem Zn w reakcji Zn + 2HCl = ZnCl₂ + H₂?',o:['73 g','36,5 g','2 g','65 g'],a:0},
+ {q:'W 3NaOH + H₃PO₄ = Na₃PO₄ + 3H₂O jaki stosunek masowy NaOH : H₃PO₄ wpisujemy pod wzorami?',o:['120 g : 98 g','40 g : 98 g','3 g : 1 g','98 g : 120 g'],a:0}
+];
+const STEPS=['Napisać reakcję chemiczną i dobrać współczynniki','Podkreślić reagenty dane i szukane','Nad wzorami wypisać dane i szukane z jednostkami','Ustalić stosunki stechiometryczne w tych samych jednostkach','Ułożyć proporcję i rozwiązać'];
+
+const $=s=>document.querySelector(s);
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const r3=x=>Math.round(x*1000)/1000;
+const fmt=x=>r3(x).toLocaleString('pl-PL',{maximumFractionDigits:3,useGrouping:false});
+const num=s=>parseFloat(String(s).replace(/\s/g,'').replace(',','.'));
+const near=(a,b,t=0.02)=>isFinite(a)&&Math.abs(a-b)<=Math.max(Math.abs(b)*t,0.006);
+const U=u=>u==='dm3'?'dm³':u;
+const fh=f=>f.replace(/([A-Za-z)])(\d+)/g,'$1<sub>$2</sub>');
+const ft=f=>f.replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+[...d].map(c=>'₀₁₂₃₄₅₆₇₈₉'[c]).join(''));
+const gas=t=>['mol','dm3'].includes(t.s[2])||['mol','dm3'].includes(t.g[2]);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function grp(s){const st=[{}];let i=0;while(i<s.length){const ch=s[i];if(ch==='('){st.push({});i++}else if(ch===')'){i++;let n='';while(/\d/.test(s[i]||''))n+=s[i++];const g=st.pop(),k=n?+n:1,t=st[st.length-1];for(const e in g)t[e]=(t[e]||0)+g[e]*k}else{const m=s.slice(i).match(/^([A-Z][a-z]?)(\d*)/);if(!m){i++;continue}const t=st[st.length-1];t[m[1]]=(t[m[1]]||0)+(m[2]?+m[2]:1);i+=m[0].length}}return st[0]}
+function comp(f){const tot={};f.split('·').forEach(p=>{const m=p.match(/^(\d+)(.+)$/);const k=m?+m[1]:1;const g=grp(m?m[2]:p);for(const e in g)tot[e]=(tot[e]||0)+g[e]*k});return tot}
+const molar=f=>{const c=comp(f);let s=0;for(const e in c)s+=AM[e]*c[e];return r3(s)};
+const Q=(f,c,u)=>u==='mol'?c:u==='dm3'?r3(c*22.4):r3(c*molar(f));
+function counts(sp,nr,co){const L={},R={};sp.forEach((f,i)=>{const t=i<nr?L:R,c=comp(f);for(const e in c)t[e]=(t[e]||0)+c[e]*co[i]});const els=[...new Set([...Object.keys(L),...Object.keys(R)])];return els.map(e=>({e,l:L[e]||0,r:R[e]||0}))}
+function eqText(sp,nr,co,h){return sp.map((f,i)=>(i===nr?' = ':i?' + ':'')+(co[i]>1?co[i]:'')+(h?fh(f):ft(f))).join('')}
+
+let S={pts:0,st:{},log:[],qz:{},bi:0,mi:0,ti:0,focus:null,tab:'wyklad'};
+function save(){try{localStorage.setItem('stech5',JSON.stringify(S))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem('stech5')||'null')}catch(e){return null}}
+function rec(cat,ok,msg){const o=S.st[cat]||(S.st[cat]={ok:0,err:0});ok?o.ok++:o.err++;if(!ok&&msg){S.log.unshift({c:cat,m:msg});S.log=S.log.slice(0,30)}save();stats()}
+function addPts(n){S.pts+=n;save();stats()}
+function stats(){$('#pts').textContent=S.pts;let a=0,b=0;for(const k in S.st){a+=S.st[k].ok;b+=S.st[k].ok+S.st[k].err}$('#acc').textContent=b?Math.round(100*a/b)+'%':'–'}
+
+/* ---------- the balance ---------- */
+let SC={sp:['Zn','HCl','ZnCl2','H2'],nr:2,co:[1,2,1,1]};
+const COLS=['#ffc83d','#ff8a5b','#7fd1ff','#b9f18c','#f7a8ff'];
+function setScale(sp,nr,co){SC={sp,nr,co};drawScale()}
+function svgF(f,c){return (c>1?c:'')+f.replace(/([A-Za-z)])(\d+)/g,'$1<tspan baseline-shift="sub" font-size="72%">$2</tspan>')}
+function drawScale(){
+ const s=$('#scale'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const {sp,nr,co}=SC;let L=0,R=0;sp.forEach((f,i)=>{const m=co[i]*molar(f);i<nr?L+=m:R+=m});
+ const d=(R-L)/Math.max(L,R,1),ang=Math.max(-8,Math.min(8,d*60)),a=ang*Math.PI/180,eqOk=Math.abs(R-L)<0.01;
+ const narrow=W<560,fs=narrow?13:16,cx=W/2,cy=H*0.27,arm=Math.min(W*0.34,330),drop=Math.max(36,H-84-H*0.27-Math.min(W*0.34,330)*0.14),pw=Math.min(arm*0.95,200);
+ const lx=cx-arm*Math.cos(a),ly=cy-arm*Math.sin(a),rx=cx+arm*Math.cos(a),ry=cy+arm*Math.sin(a);
+ const pan=(x,y,side)=>{const py=y+drop,ids=sp.map((f,i)=>i).filter(i=>side?i>=nr:i<nr);let balls=[];ids.forEach(i=>{for(let k=0;k<Math.min(co[i],6);k++)balls.push(i)});balls=balls.slice(0,9);const bw=Math.min(16,(pw-16)/Math.max(balls.length,1));
+  const bs=balls.map((i,k)=>`<circle cx="${x-(balls.length-1)*bw/2+k*bw}" cy="${py-7}" r="${Math.min(7,bw/2)}" fill="${COLS[i%5]}" stroke="#0b1a4d" stroke-width="1.2"/>`).join('');
+  const txt=ids.map(i=>svgF(sp[i],co[i])).join(' + ');
+  return `<line x1="${x}" y1="${y}" x2="${x-pw/2}" y2="${py}" stroke="#c9d4ff" stroke-width="1.5"/><line x1="${x}" y1="${y}" x2="${x+pw/2}" y2="${py}" stroke="#c9d4ff" stroke-width="1.5"/>${bs}<path d="M${x-pw/2},${py} Q${x},${py+34} ${x+pw/2},${py} Z" fill="#e8edff" stroke="#0b1a4d" stroke-width="1.5"/><path d="M${x-pw/2+8},${py+3} Q${x},${py+22} ${x+pw/2-8},${py+3}" fill="none" stroke="#b7c4f5" stroke-width="3"/>
+  <text x="${x}" y="${py+52}" text-anchor="middle" fill="#fff" font-size="${fs}" font-weight="600">${txt}</text>
+  <text x="${x}" y="${py+52+fs+8}" text-anchor="middle" fill="${eqOk?'#ffc83d':'#ffd9d9'}" font-size="${fs+3}" font-weight="700">${narrow?'':side?'produkty: ':'substraty: '}${fmt(side?R:L)} g</text>`};
+ const nl=38;
+ s.innerHTML=`<path d="M${cx-70},${H-6} L${cx+70},${H-6} L${cx+46},${H-22} L${cx-46},${H-22} Z" fill="#0b1a4d"/><rect x="${cx-6}" y="${cy}" width="12" height="${H-22-cy}" fill="#0b1a4d"/><rect x="${cx-2}" y="${cy}" width="4" height="${H-22-cy}" fill="#3d5bd6"/>
+ <line x1="${cx}" y1="${cy}" x2="${cx-Math.sin(a)*nl}" y2="${cy+Math.cos(a)*nl}" stroke="${eqOk?'#ffc83d':'#ff8a8a'}" stroke-width="4" stroke-linecap="round"/>
+ <line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="#0b1a4d" stroke-width="12" stroke-linecap="round"/><line x1="${lx}" y1="${ly-2}" x2="${rx}" y2="${ry-2}" stroke="#5a78ee" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="${cx}" cy="${cy}" r="10" fill="#ffc83d" stroke="#0b1a4d" stroke-width="3"/>
+ ${pan(lx,ly,0)}${pan(rx,ry,1)}
+ <text x="${cx}" y="18" text-anchor="middle" fill="${eqOk?'#ffc83d':'#ffd9d9'}" font-size="13" font-weight="700">${eqOk?'masa zachowana':'nierówno!'}</text>`;
+}
+const ro=new ResizeObserver(drawScale);ro.observe($('#scale'));
+
+/* ---------- tabs ---------- */
+const VIEWS=['wyklad','bilans','masy','stos','zad','spr','slabe'];
+function go(t){if(!VIEWS.includes(t))t='wyklad';S.tab=t;save();VIEWS.forEach(v=>$('#v-'+v).hidden=v!==t);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t));({wyklad:rQuiz,bilans:rB,masy:rM,stos:rS,zad:rZ,spr:rT,slabe:rW})[t]();if(location.hash!=='#'+t)history.replaceState(null,'','#'+t)}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){go(b.dataset.tab);window.scrollTo({top:0})}});
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+$('#amTab').innerHTML=Object.entries(AM).map(([e,m])=>`<span><b>${e}</b> ${fmt(m)}</span>`).join('');
+
+/* ---------- quiz ---------- */
+let QO=null;
+function rQuiz(){setScale(['Zn','HCl','ZnCl2','H2'],2,[1,2,1,1]);
+ if(!QO)QO={ord:shuf(STEPS.map((s,i)=>i)),picked:[],done:false};
+ const qs=QZ.map((q,k)=>{const ans=S.qz[k];return `<div style="margin-top:18px"><b>${k+1}. ${q.q}</b><div class="opts">${q.o.map((o,j)=>({o,j})).sort((x,y)=>(x.o.length*7+x.j*3)%5-(y.o.length*7+y.j*3)%5).map(({o,j})=>`<button class="opt ${ans!=null?(j===q.a?'ok':j===ans?'bad':''):''}" data-q="${k}" data-j="${j}" ${ans!=null?'disabled':''}>${o}</button>`).join('')}</div></div>`}).join('');
+ const p=QO.picked;
+ $('#quiz').innerHTML=`<h3 style="margin-top:0">8. Mini-quiz z teorii</h3><p class="mut">Każda odpowiedź liczy się do statystyk „Słabe punkty”.</p>${qs}
+ <div style="margin-top:22px"><b>7. Ułóż schemat w dobrej kolejności</b> <span class="mut">(klikaj kroki od pierwszego)</span>
+ <ol class="big">${p.map(i=>`<li>${STEPS[i]}</li>`).join('')}</ol>
+ <div class="opts">${QO.ord.filter(i=>!p.includes(i)).map(i=>`<button class="opt" data-ord="${i}">${STEPS[i]}</button>`).join('')}</div>
+ ${QO.msg?`<div class="fb ${QO.ok?'ok':'bad'}">${QO.msg}</div>`:''}<div class="row"><button class="btn" data-act="ordreset">Od nowa</button></div></div>
+ <div class="row"><button class="btn" data-act="qzreset">Wyczyść odpowiedzi</button><button class="btn pri" data-goto="bilans">Dalej: poziom 1 →</button></div>`}
+$('#quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.q){const k=+b.dataset.q,j=+b.dataset.j;S.qz[k]=j;const ok=j===QZ[k].a;rec('teoria',ok,ok?'':'Quiz: '+QZ[k].q);if(ok)addPts(5);rQuiz()}
+ else if(b.dataset.ord){const i=+b.dataset.ord;if(i===QO.picked.length){QO.picked.push(i);QO.msg='';if(QO.picked.length===5){QO.msg='Brawo, schemat ułożony!';QO.ok=true;rec('teoria',true);addPts(10)}}else{QO.msg='To nie ten krok. Pomyśl: co musi być gotowe, zanim to zrobisz?';QO.ok=false;rec('teoria',false,'Kolejność schematu: „'+STEPS[i]+'” wybrany jako krok '+(QO.picked.length+1))}rQuiz()}
+ else if(b.dataset.act==='ordreset'){QO=null;rQuiz()}
+ else if(b.dataset.act==='qzreset'){S.qz={};save();rQuiz()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b){go(b.dataset.goto);window.scrollTo({top:0})}});
+
+/* ---------- level 1: balancing ---------- */
+let B=null;
+function newB(){const q=EQ[S.bi%EQ.length];B={q,sp:[...q.r,...q.p],nr:q.r.length,co:q.r.concat(q.p).map(()=>1),fb:'',miss:0,hint:false}}
+function rB(){if(!B)newB();const {sp,nr,co}=B;setScale(sp,nr,co);
+ const cs=counts(sp,nr,co);
+ $('#v-bilans').innerHTML=`<div class="card"><span class="pill">Równanie ${S.bi%EQ.length+1} z ${EQ.length}</span><h2 style="margin-top:10px">Wyrównaj szalki</h2>
+ <p>Dobierz współczynniki strzałkami. Waga pokazuje masę substratów i produktów; tabelka pokazuje atomy każdego pierwiastka.</p>
+ <div class="eq">${sp.map((f,i)=>`${i===nr?'<span class="op">=</span>':i?'<span class="op">+</span>':''}<div class="sp"><div class="stp"><button data-d="-1" data-i="${i}" aria-label="mniej">−</button><span>${co[i]}</span><button data-d="1" data-i="${i}" aria-label="więcej">+</button></div><span class="f">${fh(f)}</span></div>`).join('')}</div>
+ <div class="atoms">${cs.map(c=>`<div class="${c.l===c.r?'y':'n'}"><b>${c.e}</b><span>${c.l} | ${c.r}</span></div>`).join('')}</div>
+ <p class="mut" style="font-size:14px;margin:6px 0 0">liczba atomów: lewa | prawa strona</p>
+ ${B.fb}
+ <div class="row"><button class="btn pri" data-act="chk">Sprawdź</button><button class="btn" data-act="hint">Podpowiedź</button><button class="btn" data-act="sol">Pokaż rozwiązanie</button><button class="btn acc" data-act="next">Następne →</button></div></div>`}
+$('#v-bilans').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.d){const i=+b.dataset.i;B.co[i]=Math.max(1,Math.min(12,B.co[i]+ +b.dataset.d));B.fb='';rB();return}
+ const a=b.dataset.act;
+ if(a==='chk'){const cs=counts(B.sp,B.nr,B.co),bal=cs.every(c=>c.l===c.r),g=B.co.reduce(gcd);
+  if(bal&&g===1){const p=B.miss||B.hint?5:10;if(!B.done){addPts(p);rec('bilans',true)}B.done=true;B.fb=`<div class="fb ok">Zbilansowane! ${B.done&&p?'+'+p+' pkt':''} Masa substratów = masa produktów.</div>`}
+  else if(bal){B.fb='<div class="fb hint">Atomy się zgadzają, ale współczynniki da się skrócić. Podziel wszystkie przez '+g+'.</div>'}
+  else{B.miss++;const bad=cs.filter(c=>c.l!==c.r).map(c=>c.e).join(', ');rec('bilans',false,'Bilans: '+eqText(B.sp,B.nr,B.co)+' (nie zgadza się: '+bad+')');B.fb=`<div class="fb bad">Jeszcze nie. Nie zgadza się: ${bad}.</div>`}}
+ if(a==='hint'){B.hint=true;B.fb=`<div class="fb hint">${B.q.h}</div>`}
+ if(a==='sol'){B.co=B.q.c.slice();B.hint=true;B.done=true;B.fb=`<div class="fb hint">Rozwiązanie: <b>${eqText(B.sp,B.nr,B.co,1)}</b>. ${B.q.h}</div>`}
+ if(a==='next'){S.bi++;save();newB()}
+ rB()});
+
+/* ---------- level 2: molar masses ---------- */
+let M=null;
+function newM(){M={f:MF[S.mi%MF.length],fb:'',tries:0}}
+function brk(f){const c=comp(f);return Object.entries(c).map(([e,n])=>`${n>1?n+'·':''}${fmt(AM[e])} (${e})`).join(' + ')+' = '+fmt(molar(f))+' g/mol'}
+function rM(){if(!M)newM();setScale([M.f],1,[1]);SC={sp:[M.f],nr:1,co:[1]};
+ $('#v-masy').innerHTML=`<div class="card"><span class="pill">Wzór ${S.mi%MF.length+1} z ${MF.length}</span><h2 style="margin-top:10px">Policz masę molową</h2>
+ <p>Bez masy molowej nie ułożysz stosunku masowego. Policz M dla:</p>
+ <div class="eq"><span class="f">${fh(M.f)}</span></div>
+ <label class="in">M = <input class="num" id="mIn" inputmode="decimal" autocomplete="off"> g/mol</label>
+ ${M.fb}
+ <div class="row"><button class="btn pri" data-act="chk">Sprawdź</button><button class="btn" data-act="hint">Podpowiedź</button><button class="btn acc" data-act="next">Następny →</button></div>
+ <p class="mut" style="margin-top:16px">Masy atomowe (g/mol):</p><div class="am">${Object.entries(AM).map(([e,m])=>`<span><b>${e}</b> ${fmt(m)}</span>`).join('')}</div></div>`;
+ drawScale()}
+$('#v-masy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
+ if(a==='chk'){const v=num($('#mIn').value),m=molar(M.f);if(near(v,m,0.004)){if(!M.done){const p=M.tries||M.hint?3:6;addPts(p);rec('masy',true)}M.done=true;M.fb=`<div class="fb ok">Dobrze! ${brk(M.f)}</div>`}else{M.tries++;rec('masy',false,`M(${ft(M.f)}): wpisano ${$('#mIn').value||'nic'}, poprawnie ${fmt(m)}`);M.fb=`<div class="fb bad">Nie. ${M.f.includes('(')||M.f.includes('·')?'Uważaj na nawias lub cząsteczki wody: mnożnik dotyczy całej grupy.':'Policz jeszcze raz atomy każdego pierwiastka.'}${M.tries>=2?'<br>'+brk(M.f):''}</div>`}}
+ if(a==='hint'){M.hint=true;const c=comp(M.f);M.fb=`<div class="fb hint">Atomy w cząsteczce: ${Object.entries(c).map(([e,n])=>`${e}: ${n}`).join(', ')}. Pomnóż każdą liczbę przez masę atomową i dodaj.</div>`}
+ if(a==='next'){S.mi++;save();newM()}
+ const keep=a==='chk'?$('#mIn').value:'';rM();if(keep)$('#mIn').value=keep});
+$('#v-masy').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mIn')$('#v-masy [data-act=chk]').click()});
+
+/* ---------- level 3: ratios ---------- */
+let R=null;
+function newR(){const t=pick(TK),sp=[...t.e.r,...t.e.p],i=rnd(sp.length);let j;do{j=rnd(sp.length)}while(j===i);
+ const type=pick(['g','g','mol','cz']),ci=t.e.c[i],cj=t.e.c[j],Mi=molar(sp[i]),Mj=molar(sp[j]);
+ const P=(x,y,u)=>`${fmt(x)}${u?' '+u:''} : ${fmt(y)}${u?' '+u:''}`;let cor,ds;
+ if(type==='g'){cor=P(ci*Mi,cj*Mj,'g');ds=[P(Mi,Mj,'g'),P(cj*Mi,ci*Mj,'g'),P(ci,cj,'g'),P(cj*Mj,ci*Mi,'g'),P(2*ci*Mi,cj*Mj,'g')]}
+ else if(type==='mol'){cor=P(ci,cj,'mol');ds=[P(cj,ci,'mol'),P(Mi,Mj,'mol'),P(1,1,'mol'),P(ci+1,cj,'mol'),P(ci,cj+1,'mol')]}
+ else{cor=P(ci,cj);ds=[P(cj,ci),P(Mi,Mj),P(1,1),P(2*ci,cj),P(ci,2*cj)]}
+ const opts=shuf([cor,...[...new Set(ds)].filter(d=>d!==cor).slice(0,3)]);
+ const ex=type==='g'?`${ci}·${fmt(Mi)} = ${fmt(ci*Mi)} g ${ft(sp[i])} : ${cj}·${fmt(Mj)} = ${fmt(cj*Mj)} g ${ft(sp[j])}`:`Współczynniki z równania: ${ci} ${ft(sp[i])} i ${cj} ${ft(sp[j])}. Liczby moli i cząsteczek są w tym samym stosunku.`;
+ R={t,sp,nr:t.e.r.length,i,j,type,opts,cor,ex,ans:null}}
+function rS(){if(!R)newR();const {sp,nr,i,j,t}=R;setScale(sp,nr,t.e.c);
+ const what={g:'stosunek masowy (w gramach)',mol:'stosunek molowy',cz:'stosunek liczby cząsteczek (atomów)'}[R.type];
+ $('#v-stos').innerHTML=`<div class="card"><span class="pill">Szybka runda</span><h2 style="margin-top:10px">Jaki to stosunek?</h2>
+ <div class="eq">${sp.map((f,k)=>`${k===nr?'<span class="op">=</span>':k?'<span class="op">+</span>':''}<div class="sp ${k===i?'g hi':k===j?'s hi':''}"><span class="f">${t.e.c[k]>1?t.e.c[k]:''}${fh(f)}</span></div>`).join('')}</div>
+ <p class="lead">Podaj ${what} <b>${fh(sp[i])} : ${fh(sp[j])}</b>.</p>
+ <div class="opts">${R.opts.map((o,k)=>`<button class="opt ${R.ans!=null?(o===R.cor?'ok':k===R.ans?'bad':''):''}" data-k="${k}" ${R.ans!=null?'disabled':''}>${o}</button>`).join('')}</div>
+ ${R.ans!=null?`<div class="fb ${R.opts[R.ans]===R.cor?'ok':'bad'}">${R.opts[R.ans]===R.cor?'Dobrze! ':'Nie tym razem. '}<span style="font-weight:400">${R.ex}</span></div>`:''}
+ <div class="row"><button class="btn acc" data-act="next">Następne →</button></div></div>`}
+$('#v-stos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.k!=null&&R.ans==null){R.ans=+b.dataset.k;const ok=R.opts[R.ans]===R.cor;rec('stosunki',ok,ok?'':`Stosunek ${R.type==='g'?'masowy':'molowy'} ${ft(R.sp[R.i])} : ${ft(R.sp[R.j])} — wybrano ${R.opts[R.ans]}, poprawnie ${R.cor}`);if(ok)addPts(4)}
+ if(b.dataset.act==='next')newR();rS()});
+
+/* ---------- level 4: guided tasks ---------- */
+let G=null;
+function newG(i){const t=TK[i],sp=[...t.e.r,...t.e.p];G={i,t,sp,nr:t.e.r.length,co:sp.map(()=>1),step:1,gi:null,si:null,fb:'',flag:false,pts:0,v:t.g[1]}}
+function eqG(){const {sp,nr,co,step,t}=G;return `<div class="eq">${sp.map((f,i)=>{const isG=step>2&&i===t.g[0],isS=step>2&&i===t.s[0],sel=step===2&&(i===G.gi||i===G.si);
+ const ab=isG?`${fmt(G.v)} ${U(t.g[2])}`:isS?`? ${U(t.s[2])}`:step===2&&i===G.gi?'dane':step===2&&i===G.si?'szukane':'';
+ const be=step>4&&(isG||isS)?`${fmt(Q(f,co[i],(isG?t.g:t.s)[2]))} ${U((isG?t.g:t.s)[2])}`:'';
+ const inner=step===1?`<div class="stp"><button data-d="-1" data-i="${i}" aria-label="mniej">−</button><span>${co[i]}</span><button data-d="1" data-i="${i}" aria-label="więcej">+</button></div><span class="f">${fh(f)}</span>`:`<span class="ab">${ab}</span><span class="f">${co[i]>1?co[i]:''}${fh(f)}</span><span class="be">${be}</span>`;
+ const cls=`sp ${isG||(step===2&&i===G.gi)?'g':''} ${isS||(step===2&&i===G.si)?'s':''} ${sel?'hi':''}`;
+ return `${i===nr?'<span class="op">=</span>':i?'<span class="op">+</span>':''}${step===2?`<button class="${cls}" data-pick="${i}">${inner}</button>`:`<div class="${cls}">${inner}</div>`}`}).join('')}</div>`}
+function solHTML(t,v){const sp=[...t.e.r,...t.e.p],c=t.e.c,gi=t.g[0],si=t.s[0],gu=t.g[2],su=t.s[2],qg=Q(sp[gi],c[gi],gu),qs=Q(sp[si],c[si],su),x=v*qs/qg;
+ const d=(f,k,u)=>u==='mol'?`${k} mol`:u==='dm3'?`${k}·22,4 dm³ = ${fmt(k*22.4)} dm³`:`${k>1?k+'·':''}${fmt(molar(f))} ${u} = ${fmt(k*molar(f))} ${u}`;
+ return `<ol class="big"><li>Równanie: <b>${eqText(sp,t.e.r.length,c,1)}</b></li><li>Dane: ${fh(sp[gi])}, szukane: ${fh(sp[si])}.</li><li>Nad wzorami: ${fmt(v)} ${U(gu)} nad ${fh(sp[gi])}, ? ${U(su)} nad ${fh(sp[si])}.</li><li>Stosunek: ${c[gi]} mol ${fh(sp[gi])} : ${c[si]} mol ${fh(sp[si])}, czyli ${d(sp[gi],c[gi],gu)} : ${d(sp[si],c[si],su)}.</li>
+ <li>Proporcja:<div class="hand"><div class="prop"><span>${fmt(qg)} ${U(gu)}</span><span>—</span><span>${fmt(qs)} ${U(su)}</span><span>${fmt(v)} ${U(gu)}</span><span>—</span><span>x ${U(su)}</span></div><div>x = ${fmt(v)} · ${fmt(qs)} / ${fmt(qg)} = ${fmt(x)} ${U(su)}</div></div></li></ol><p><b>Odpowiedź: ${fmt(x)} ${U(su)}</b></p>`}
+function stepList(){return `<ul class="steps">${STEPS.map((s,k)=>{const n=k+1,st=G.step>n||(n===3&&G.step>3)?'ok':G.step===n?'now':'';return `<li class="${st}"><i>${st==='ok'?'✓':n}</i>${s}</li>`}).join('')}</ul>`}
+function rZ(){if(!G)newG(S.ti%TK.length);const {t,sp,nr,co,step}=G;setScale(sp,nr,co);
+ const gi=t.g[0],si=t.s[0],qg=Q(sp[gi],t.e.c[gi],t.g[2]),qs=Q(sp[si],t.e.c[si],t.s[2]);let body='';
+ if(step===1)body=`<p><b>Krok 1.</b> Dobierz współczynniki w równaniu.</p>`;
+ if(step===2)body=`<p><b>Krok 2.</b> Kliknij najpierw substancję, której ilość jest <b>podana</b> (dane), a potem tę, o którą pyta zadanie (szukana).</p><p class="mut">${G.gi==null?'Wybierz dane…':G.si==null?'Teraz wybierz szukaną…':'Gotowe, sprawdź.'}</p>`;
+ if(step===4)body=`<p><b>Krok 3 zrobiony</b>: dane i szukane są nad wzorami.</p><p><b>Krok 4.</b> Jaki jest stosunek stechiometryczny pod podkreślonymi wzorami, w tych samych jednostkach, co nad wzorami?</p>
+ <label class="in">pod ${t.e.c[gi]>1?t.e.c[gi]:''}${fh(sp[gi])}: <input class="num" id="zA" inputmode="decimal" autocomplete="off"> ${U(t.g[2])}</label>
+ <label class="in">pod ${t.e.c[si]>1?t.e.c[si]:''}${fh(sp[si])}: <input class="num" id="zB" inputmode="decimal" autocomplete="off"> ${U(t.s[2])}</label>`;
+ if(step===5)body=`<p><b>Krok 5.</b> Ułóż proporcję i oblicz x.</p><div class="hand"><div class="prop"><span>${fmt(qg)} ${U(t.g[2])}</span><span>—</span><span>${fmt(qs)} ${U(t.s[2])}</span><span>${fmt(G.v)} ${U(t.g[2])}</span><span>—</span><span>x ${U(t.s[2])}</span></div></div>
+ <label class="in">x = <input class="num" id="zX" inputmode="decimal" autocomplete="off"> ${U(t.s[2])}</label>`;
+ if(step===6)body=`<div class="fb ok">Zadanie rozwiązane! +${G.pts} pkt</div>${solHTML(t,G.v)}`;
+ $('#v-zad').innerHTML=`<div class="card"><div class="row" style="margin-top:0;justify-content:space-between"><span class="pill">Zadanie ${G.i+1} z ${TK.length}${t.src?' · '+t.src:''}${S.focus==='jednostki'?' · trening: mole i dm³':''}</span><span class="mut">zdobyte tu: ${G.pts} pkt</span></div>
+ <h2 style="margin-top:12px;font-size:clamp(20px,2.6vw,26px)">${t.q.replace('{v}',fmt(G.v))}</h2>${eqG()}${body}${G.fb}
+ <div class="row">${step<6?'<button class="btn pri" data-act="chk">Sprawdź</button><button class="btn" data-act="hint">Podpowiedź</button><button class="btn" data-act="sol">Pokaż rozwiązanie</button>':''}<button class="btn acc" data-act="next">${step<6?'Pomiń':'Następne zadanie'} →</button></div>${stepList()}</div>`}
+function gStepDone(n){const p=G.flag?2:5;G.pts+=p;addPts(p);G.flag=false;G.fb=''}
+$('#v-zad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {t,sp}=G,gi=t.g[0],si=t.s[0];
+ if(b.dataset.d){const i=+b.dataset.i;G.co[i]=Math.max(1,Math.min(12,G.co[i]+ +b.dataset.d));G.fb='';rZ();return}
+ if(b.dataset.pick!=null){const i=+b.dataset.pick;if(G.gi==null||G.si!=null){G.gi=i;G.si=null}else if(i!==G.gi)G.si=i;rZ();return}
+ const a=b.dataset.act;
+ if(a==='next'){let n;if(S.focus==='jednostki'){const c=TK.map((x,k)=>k).filter(k=>gas(TK[k])&&k!==G.i);n=pick(c)}else n=(G.i+1)%TK.length;S.ti=n;save();newG(n);rZ();window.scrollTo({top:0});return}
+ if(a==='hint'){G.flag=true;const eq=EQ.find(q=>q.r.join()===t.e.r.join()&&q.p.join()===t.e.p.join());
+  const h={1:eq?eq.h:'Policz atomy każdego pierwiastka po obu stronach i wyrównaj, zaczynając od metali.',2:`W treści podano liczbę ${fmt(G.v)} ${U(t.g[2])}: której substancji dotyczy? Szukana to ta z pytania „Ile…”.`,
+   4:`${t.g[2]==='dm3'?`Dane są w dm³ gazu, więc pod ${ft(sp[gi])} wpisz ${t.e.c[gi]}·22,4 dm³. Pod szukaną: M(${ft(sp[si])}) = ${fmt(molar(sp[si]))} g/mol razy współczynnik ${t.e.c[si]}.`:`M(${ft(sp[gi])}) = ${fmt(molar(sp[gi]))} g/mol, a współczynnik to ${t.e.c[gi]}. ${t.s[2]==='mol'?'Szukana jest w molach, więc pod nią wpisz po prostu liczbę moli z równania.':t.s[2]==='dm3'?'Szukana jest w dm³: 1 mol gazu = 22,4 dm³, pomnóż przez współczynnik.':t.g[2]==='kg'?'Kilogramy liczysz jak gramy: 1 kmol ma masę M kg.':'Pomnóż współczynnik przez masę molową.'}`}`,
+   5:`Pierwszy wiersz to stosunek z równania, drugi to dane z zadania w tej samej kolejności. x = ${fmt(G.v)} · (dolna prawa) / (dolna lewa), czyli „na krzyż”.`}[G.step];
+  G.fb=`<div class="fb hint">${h}</div>`;rZ();return}
+ if(a==='sol'){G.step=6;G.fb='<div class="fb hint">Rozwiązanie pokazane, bez punktów. Spróbuj następne zadanie samodzielnie.</div>';G.co=t.e.c.slice();rZ();$('#v-zad .fb.ok')?.remove();return}
+ if(a!=='chk')return;
+ if(G.step===1){if(G.co.join()===t.e.c.join()){rec('bilans',true);gStepDone();G.step=2}else{G.flag=true;rec('bilans',false,'Zadanie '+(G.i+1)+': równanie '+eqText(sp,G.nr,G.co));const bad=counts(sp,G.nr,G.co).filter(c=>c.l!==c.r).map(c=>c.e).join(', ');G.fb=`<div class="fb bad">${bad?'Nie zgadza się: '+bad+'.':'Atomy się zgadzają, ale skróć współczynniki.'}</div>`}}
+ else if(G.step===2){if(G.gi===gi&&G.si===si){rec('tresc',true);gStepDone();G.step=4}else{G.flag=true;rec('tresc',false,'Zadanie '+(G.i+1)+': źle wskazane dane/szukane');G.fb=`<div class="fb bad">${G.gi==null||G.si==null?'Wybierz obie substancje.':G.gi===si&&G.si===gi?'Odwrotnie! Najpierw dane (podana liczba), potem szukana.':'Przeczytaj treść jeszcze raz: która substancja ma podaną ilość?'}</div>`;G.gi=G.si=null}}
+ else if(G.step===4){const A=num($('#zA').value),Bv=num($('#zB').value),qa=Q(sp[gi],t.e.c[gi],t.g[2]),qb=Q(sp[si],t.e.c[si],t.s[2]);
+  if(near(A,qa,0.01)&&near(Bv,qb,0.01)){rec(gas(t)?'jednostki':'stosunki',true);gStepDone();G.step=5}
+  else{G.flag=true;const cat=gas(t)?'jednostki':'stosunki';
+   const why=[];if(!near(A,qa,0.01))why.push(near(A,molar(sp[gi]),0.01)&&t.e.c[gi]>1?`pod ${ft(sp[gi])} brakuje współczynnika ${t.e.c[gi]}`:`pod ${ft(sp[gi])} jest źle`);
+   if(!near(Bv,qb,0.01))why.push(near(Bv,molar(sp[si])*t.e.c[si],0.01)&&t.s[2]!=='g'&&t.s[2]!=='kg'?`pod ${ft(sp[si])} wpisano gramy, a nad wzorem są ${U(t.s[2])}`:near(Bv,molar(sp[si]),0.01)&&t.e.c[si]>1?`pod ${ft(sp[si])} brakuje współczynnika ${t.e.c[si]}`:`pod ${ft(sp[si])} jest źle`);
+   rec(cat,false,'Zadanie '+(G.i+1)+': '+why.join('; '));G.fb=`<div class="fb bad">${why.join('; ')}.</div>`}}
+ else if(G.step===5){const x=num($('#zX').value),qa=Q(sp[gi],t.e.c[gi],t.g[2]),qb=Q(sp[si],t.e.c[si],t.s[2]),ans=G.v*qb/qa;
+  if(near(x,ans)){rec('proporcja',true);gStepDone();G.step=6;setTimeout(()=>{},0)}else{G.flag=true;const inv=near(x,G.v*qa/qb);rec('proporcja',false,'Zadanie '+(G.i+1)+': x = '+($('#zX').value||'?')+(inv?' (odwrócona proporcja)':''));G.fb=`<div class="fb bad">${inv?'Proporcja jest odwrócona: pomnóż na krzyż jeszcze raz.':'Sprawdź mnożenie na krzyż i jednostki.'}</div>`}}
+ const keep={A:$('#zA')?.value,B:$('#zB')?.value,X:$('#zX')?.value},was=G.step;rZ();if(G.step===was){if($('#zA')&&keep.A)$('#zA').value=keep.A;if($('#zB')&&keep.B)$('#zB').value=keep.B;if($('#zX')&&keep.X)$('#zX').value=keep.X}});
+$('#v-zad').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('num'))$('#v-zad [data-act=chk]').click()});
+
+/* ---------- level 5: test ---------- */
+let T=null;
+function newT(){const all=TK.map((x,i)=>i),gv=shuf(all.filter(i=>TK[i].s[2]==='dm3'||TK[i].g[2]==='dm3')).slice(0,3),ids=shuf([...gv,...shuf(all.filter(i=>!gv.includes(i))).slice(0,2)]);T={list:ids.map(i=>{const t=TK[i];const f=pick([0.5,1.5,2,2.5,3,4]);return {i,v:+(t.g[1]*f).toPrecision(3)}}),k:0,score:0,ans:null,ok:false}}
+function rT(){if(!T)newT();const tk=T.list[T.k];
+ if(T.k>=5){setScale(['Zn','HCl','ZnCl2','H2'],2,[1,2,1,1]);const best=Math.max(S.best||0,T.score);S.best=best;save();
+  $('#v-spr').innerHTML=`<div class="card"><h2>Wynik: ${T.score} / 5</h2><p class="lead">${T.score===5?'Perfekcyjnie! Na kolokwium dasz radę.':T.score>=3?'Dobrze. Zajrzyj do „Słabe punkty”, żeby domknąć resztę.':'Wróć do poziomu 4: krok po kroku z podpowiedziami, a potem spróbuj jeszcze raz.'}</p><p class="mut">Najlepszy wynik: ${best} / 5</p><div class="row"><button class="btn pri" data-act="again">Nowy sprawdzian</button><button class="btn" data-goto="slabe">Moje słabe punkty</button></div></div>`;return}
+ const t=TK[tk.i],sp=[...t.e.r,...t.e.p];setScale(sp,t.e.r.length,sp.map(()=>1));
+ $('#v-spr').innerHTML=`<div class="card"><div class="row" style="margin-top:0;justify-content:space-between"><span class="pill">Pytanie ${T.k+1} z 5</span><span class="mut">wynik: ${T.score}</span></div>
+ <h2 style="margin-top:12px;font-size:clamp(20px,2.6vw,26px)">${t.q.replace('{v}',fmt(tk.v))}</h2>
+ <p class="mut">Bez podpowiedzi: rozwiąż na kartce według 5 kroków, wpisz tylko wynik. Równanie trzeba zbilansować samodzielnie: waga pokazuje je jeszcze niezbilansowane.</p>
+ <label class="in">Odpowiedź: <input class="num" id="tX" inputmode="decimal" autocomplete="off" ${T.ans!=null?'disabled':''}> ${U(t.s[2])}</label>
+ ${T.ans!=null?`<div class="fb ${T.ok?'ok':'bad'}">${T.ok?'Dobrze! +8 pkt':'Niestety nie. Oto pełne rozwiązanie:'}</div>${solHTML(t,tk.v)}`:''}
+ <div class="row">${T.ans==null?'<button class="btn pri" data-act="chk">Sprawdź</button>':'<button class="btn acc" data-act="nx">Dalej →</button>'}</div></div>`;
+ if(T.ans!=null)$('#tX').value=T.ans}
+$('#v-spr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
+ if(a==='again'){T=null}
+ if(a==='nx'){T.k++;T.ans=null}
+ if(a==='chk'){const tk=T.list[T.k],t=TK[tk.i],sp=[...t.e.r,...t.e.p],raw=$('#tX').value,x=num(raw);if(!raw.trim())return;
+  const ans=tk.v*Q(sp[t.s[0]],t.e.c[t.s[0]],t.s[2])/Q(sp[t.g[0]],t.e.c[t.g[0]],t.g[2]);T.ans=raw;T.ok=near(x,ans);
+  const cat=gas(t)?'jednostki':'stosunki';rec(cat,T.ok,T.ok?'':`Sprawdzian: „${t.q.replace('{v}',fmt(tk.v))}” — wpisano ${raw}, poprawnie ${fmt(ans)} ${U(t.s[2])}`);
+  if(T.ok){T.score++;addPts(8)}setScale(sp,t.e.r.length,t.e.c)}
+ rT()});
+$('#v-spr').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tX')$('#v-spr [data-act=chk]')?.click()});
+
+/* ---------- weak spots ---------- */
+let confirmReset=false;
+function report(){const rows=Object.keys(CAT).filter(k=>S.st[k]).map(k=>{const o=S.st[k],n=o.ok+o.err;return `- ${CAT[k]}: ${Math.round(100*o.ok/n)}% (${o.ok}/${n})`});
+ return `Raport z gry „Waga stechiometryczna” (ćw. 5)\nPunkty: ${S.pts}\n${rows.join('\n')||'- brak prób'}\nOstatnie błędy:\n${S.log.slice(0,12).map(l=>'- ['+CAT[l.c]+'] '+l.m).join('\n')||'- brak'}`}
+function rW(){setScale(['CaCO3','CaO','CO2'],1,[1,1,1]);
+ const ks=Object.keys(CAT),data=ks.map(k=>{const o=S.st[k]||{ok:0,err:0},n=o.ok+o.err;return {k,n,ok:o.ok,p:n?o.ok/n:null}});
+ const tried=data.filter(d=>d.n>=2).sort((a,b)=>a.p-b.p),worst=tried[0];
+ $('#v-slabe').innerHTML=`<div class="card"><h2>Twoje słabe punkty</h2>
+ <p class="lead">${worst&&worst.p<0.85?`Najwięcej błędów: <b>${CAT[worst.k]}</b> (${Math.round(worst.p*100)}% poprawnych). Zacznij trening od tego.`:worst?'Wszystkie tematy powyżej 85%. Zrób sprawdzian, żeby to potwierdzić.':'Jeszcze za mało prób. Rozwiąż kilka zadań, a tu pojawi się mapa Twoich mocnych i słabych stron.'}</p>
+ <div class="ws">${data.map(d=>`<div><div class="wsr"><b>${CAT[d.k]}</b><span class="mut">${d.n?Math.round(d.p*100)+'% · '+d.ok+'/'+d.n:'brak prób'}</span></div><div class="bar"><i style="width:${d.n?Math.max(4,d.p*100):0}%;background:${d.p==null?'transparent':d.p<0.6?'var(--bad)':d.p<0.85?'var(--acc)':'var(--ok)'}"></i></div>${d.n&&d.p<0.85?`<button class="btn" style="margin-top:8px" data-train="${d.k}">Trenuj ten temat →</button>`:''}</div>`).join('')}</div></div>
+ <div class="card"><h3 style="margin-top:0">Ostatnie błędy</h3>${S.log.length?`<ul>${S.log.slice(0,12).map(l=>`<li><span class="pill">${CAT[l.c]}</span> ${l.m.replace(/</g,'&lt;')}</li>`).join('')}</ul>`:'<p class="mut">Brak błędów. Na razie!</p>'}</div>
+ <div class="card"><h3 style="margin-top:0">Raport z postępów</h3><p>Skopiuj raport, żeby zapisać swoje wyniki albo wysłać je komuś, kto pomoże przygotować dodatkowe zadania z najsłabszych tematów. Statystyki zapisują się w tej przeglądarce.</p>
+ <textarea id="rep" readonly></textarea><div class="row"><button class="btn pri" data-act="copy">Kopiuj raport</button><span class="mut" id="cpMsg"></span><button class="btn" data-act="reset">${confirmReset?'Na pewno? Kliknij jeszcze raz':'Wyzeruj statystyki'}</button></div></div>`;
+ $('#rep').value=report()}
+$('#v-slabe').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.train){const k=b.dataset.train;S.focus=k==='jednostki'?'jednostki':null;save();if(k==='jednostki'){const c=TK.map((x,i)=>i).filter(i=>gas(TK[i]));newG(pick(c))}go(TRAIN[k]);window.scrollTo({top:0});return}
+ if(b.dataset.act==='copy'){const t=$('#rep');t.select();navigator.clipboard?.writeText(t.value).then(()=>$('#cpMsg').textContent='Skopiowano!',()=>$('#cpMsg').textContent='Zaznaczone: naciśnij Ctrl+C');if(!navigator.clipboard)$('#cpMsg').textContent='Zaznaczone: naciśnij Ctrl+C';return}
+ if(b.dataset.act==='reset'){if(confirmReset){S.st={};S.log=[];S.pts=0;S.qz={};S.focus=null;save();stats();confirmReset=false}else confirmReset=true;rW()}});
+
+function start(d){const saved=d&&d.st?d:load();if(saved)S=Object.assign(S,saved);stats();go(location.hash.slice(1)||S.tab)}
+start(null);
+}
+</script>
+</body>
+</html>
